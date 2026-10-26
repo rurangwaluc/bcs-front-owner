@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import AsyncButton from "../../AsyncButton";
 import { apiFetch } from "../../../lib/api";
+import OwnerMoneyTransfersPanel from "./OwnerMoneyTransfersPanel";
 
 const PAGE_SIZE = 20;
 
@@ -840,6 +841,7 @@ export default function OwnerPaymentsMovementsTab({ locations = [] }) {
 
   return (
     <div className="space-y-5">
+      <OwnerMoneyTransfersPanel locations={locations} />
       {errorText ? <AlertBox tone="danger">{errorText}</AlertBox> : null}
 
       <SectionCard
