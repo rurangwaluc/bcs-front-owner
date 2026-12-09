@@ -484,6 +484,15 @@ function CreateExpenseModal({ open, locations, onClose, onSaved }) {
     setErrorText("");
 
     try {
+      const branchId = Number(form.locationId);
+      const expenseAmount = Number(form.amount);
+      if (!Number.isSafeInteger(branchId) || branchId <= 0) {
+        throw new Error("Select a branch before creating an expense.");
+      }
+      if (String(form.amount).trim() === "" || !Number.isSafeInteger(expenseAmount) || expenseAmount <= 0) {
+        throw new Error("Enter an amount greater than zero in whole RWF.");
+      }
+
       let uploadedAttachments = [];
 
       if (pendingFiles.length) {
@@ -493,9 +502,9 @@ function CreateExpenseModal({ open, locations, onClose, onSaved }) {
       }
 
       const payload = {
-        locationId: Number(form.locationId),
+        locationId: branchId,
         category: String(form.category || "").trim() || "GENERAL",
-        amount: Number(form.amount),
+        amount: expenseAmount,
         expenseDate: form.expenseDate || undefined,
         method: form.method || undefined,
         payeeName: form.payeeName.trim() || undefined,
@@ -509,7 +518,7 @@ function CreateExpenseModal({ open, locations, onClose, onSaved }) {
       onSaved?.(result);
     } catch (e) {
       setUploading(false);
-      setErrorText(e?.data?.error || e?.message || "Failed to create expense");
+      setErrorText(e?.message || e?.data?.error || "Failed to create expense");
     }
   }
 
@@ -728,7 +737,7 @@ function VoidExpenseModal({ open, expense, onClose, onSaved }) {
       setReason("");
       onSaved?.(result);
     } catch (e) {
-      setErrorText(e?.data?.error || e?.message || "Failed to void expense");
+      setErrorText(e?.message || e?.data?.error || "Failed to void expense");
     }
   }
 

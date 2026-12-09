@@ -64,7 +64,26 @@ export async function apiFetch(path, opts = {}) {
   const data = await readBodySafe(res);
 
   if (!res.ok) {
-    const err = new Error(data?.error || `Request failed (${res.status})`);
+    const details = data?.details;
+    const fields = details?.fieldErrors && typeof details.fieldErrors === "object"
+      ? Object.entries(details.fieldErrors).flatMap(([field, messages]) =>
+          Array.isArray(messages)
+            ? messages.filter(Boolean).map((message) => `${field}: ${message}`)
+            : []
+        )
+      : [];
+    const formIssues = Array.isArray(details?.formErrors)
+      ? details.formErrors.filter(Boolean)
+      : [];
+    const issues = Array.isArray(data?.issues)
+      ? data.issues.filter((issue) => issue && typeof issue.message === "string")
+          .map((issue) => `${Array.isArray(issue.path) ? issue.path.join(".") : "input"}: ${issue.message}`)
+      : [];
+    const fieldDetails = [...fields, ...formIssues, ...issues].slice(0, 6);
+    const message = fieldDetails.length
+      ? fieldDetails.join("; ")
+      : (data?.error || `Request failed (${res.status})`);
+    const err = new Error(message);
     err.status = res.status;
     err.data = data;
     throw err;
